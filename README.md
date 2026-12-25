@@ -43,3 +43,14 @@ A zero-backend, single-file navigation page for setting up a new Windows PC. It 
   Verify drivers against your exact device model and Windows version before installation.
 - 硬件检测脚本只读取信息，不修改系统；运行前可以先打开源码审阅。
   The hardware inventory script is read-only and does not modify the system. Review its source before running it.
+
+## 自定义软件列表（维护者） / Customize the Catalog
+
+普通使用者不需要修改代码。维护者可用编辑器打开 `index.html`：
+
+- `SOFTWARE` 数组维护软件，字段包括：`n` 名称、`d` 一句话说明、`c` 分类键、`url` 官网、`winget` 包 ID（没有可靠官方包时留空）、`tier` 推荐级别（`must` / `rec` / `opt`）、`price` 授权类型（`free` / `freemium` / `paid`）、`a` 搜索别名（拼音或英文名）。
+- `CATEGORIES` 维护分类，`VENDORS` 维护整机厂商驱动入口，`GPU_LINKS` 维护三大显卡驱动链接。
+- “待装清单”和“已装”状态只保存在访问者浏览器的 localStorage（键 `pc-setup-state-v2`）；批量 winget 命令由清单在浏览器本地生成，没有后端。
+- 修改后在仓库页 **Add file → Upload files** 重新上传 `index.html` 覆盖旧文件并 Commit，GitHub Pages 会自动重建。
+
+For maintainers: edit the `SOFTWARE` array in `index.html`. Each item uses `n` (name), `d` (description), `c` (category key), `url` (official site), `winget` (package ID, or empty), `tier` (`must`/`rec`/`opt`), `price` (`free`/`freemium`/`paid`), and `a` (pinyin/English search aliases). Re-upload `index.html` to overwrite the repository file and GitHub Pages will rebuild automatically.
