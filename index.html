@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新机开荒导航 · 只走官方入口</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#2563eb; --brand-weak:#eff6ff; --ok:#059669;
+    --ok-weak:#ecfdf5; --warn:#b45309; --warn-weak:#fffbeb; --shadow:0 1px 3px rgba(16,24,40,.06),0 1px 2px rgba(16,24,40,.04);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f141b; --card:#171e28; --text:#e5e7eb; --muted:#9aa4b2;
+      --line:#26303d; --brand:#60a5fa; --brand-weak:#16233a; --ok:#34d399;
+      --ok-weak:#0f2a22; --warn:#fbbf24; --warn-weak:#2a2110; --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+
+  header.hero{margin-bottom:22px}
+  header.hero h1{font-size:28px;margin:0 0 6px;letter-spacing:.5px}
+  header.hero p{margin:0;color:var(--muted);font-size:14px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .pill{font-size:12px;color:var(--muted);border:1px solid var(--line);background:var(--card);
+    border-radius:999px;padding:3px 10px}
+
+  .toolbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(8px);padding:12px 0;margin:8px 0 18px;border-bottom:1px solid var(--line)}
+  .search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search-box{flex:1;min-width:240px;position:relative}
+  .search-box input{width:100%;padding:11px 14px 11px 38px;font-size:15px;border:1px solid var(--line);
+    border-radius:10px;background:var(--card);color:var(--text);outline:none}
+  .search-box input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)}
+  .search-box .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
+  .progress{font-size:13px;color:var(--muted);white-space:nowrap}
+  .progress b{color:var(--ok)}
+  .bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px;min-width:180px}
+  .bar > i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+  .toggle{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{font-size:13px;padding:5px 13px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);color:var(--muted);cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--brand);color:var(--brand)}
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  section{margin-top:30px}
+  h2{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .sec-desc{color:var(--muted);font-size:13px;margin:0 0 16px}
+
+  .hw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 10px;font-size:15px}
+  .kv{display:grid;grid-template-columns:88px 1fr;gap:6px 10px;font-size:13px}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0;word-break:break-word}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .btn{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+    padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+    color:var(--text);cursor:pointer;transition:.15s;text-decoration:none}
+  .btn:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{color:#fff;filter:brightness(1.05)}
+  .btn.ok{background:var(--ok-weak);border-color:color-mix(in srgb,var(--ok) 40%,var(--line));color:var(--ok)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  .warn-box{background:var(--warn-weak);border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line));
+    color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Cascadia Code",monospace;font-size:12.5px}
+  pre.script{max-height:260px;overflow:auto;background:#0b1017;color:#d6e2f0;border-radius:10px;
+    padding:12px;font-size:12px;line-height:1.55;margin:10px 0 0;white-space:pre}
+  @media (prefers-color-scheme: light){ pre.script{background:#0f172a;color:#e2e8f0} }
+
+  .vendor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .vendor{display:block;background:var(--card);border:1px solid var(--line);border-radius:11px;
+    padding:12px 14px;color:var(--text);text-decoration:none;transition:.15s}
+  .vendor:hover{border-color:var(--brand);box-shadow:var(--shadow);text-decoration:none;transform:translateY(-1px)}
+  .vendor b{font-size:14px;display:block}
+  .vendor span{font-size:12px;color:var(--muted)}
+
+  .cat-block{margin-bottom:26px}
+  .cat-title{font-size:15px;font-weight:700;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+  .cat-title .count{font-size:12px;color:var(--muted);font-weight:400}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .app{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 15px;
+    display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);position:relative;transition:.15s}
+  .app:hover{border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+  .app.installed{opacity:.55}
+  .app.installed .app-name{text-decoration:line-through}
+  .app-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .app-name{font-size:15px;font-weight:700}
+  .app-desc{font-size:12.5px;color:var(--muted);flex:1}
+  .app-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:2px}
+  .mini{font-size:12px;padding:6px 11px;border-radius:8px;border:1px solid var(--line);
+    background:var(--card);color:var(--text);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+  .mini:hover{border-color:var(--brand);color:var(--brand);text-decoration:none}
+  .mini.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .mini.primary:hover{color:#fff}
+  .mini.done{background:var(--ok-weak);border-color:color-mix(in srgb,var(--ok) 40%,var(--line));color:var(--ok)}
+  .install-check{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);
+    cursor:pointer;user-select:none;background:none;border:0;padding:0}
+  .install-check input{accent-color:var(--ok)}
+  .winget-id{font-size:11px;color:var(--muted);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  details.deploy{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 18px;margin-top:14px}
+  details.deploy summary{cursor:pointer;font-weight:700;font-size:15px}
+  details.deploy ol{margin:12px 0 4px;padding-left:22px;font-size:13.5px}
+  details.deploy li{margin:7px 0}
+  code.inline{background:color-mix(in srgb,var(--brand) 12%,transparent);padding:1px 6px;border-radius:5px}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .empty{display:none;text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>🧰 新机开荒导航</h1>
+    <p>只收录软件官方网站与官方包管理器入口，避开搜索引擎广告位和第三方“高速下载器”。</p>
+    <div class="meta-row">
+      <span class="pill">链接核对日期：2026-12-25</span>
+      <span class="pill">系统：Windows</span>
+      <span class="pill">纯静态单文件 · 离线可用</span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-row">
+      <div class="search-box">
+        <span class="icon">🔍</span>
+        <input id="search" type="search" placeholder="搜索软件名称、用途或分类，例如：压缩、截图、会议…" autocomplete="off">
+      </div>
+      <div class="progress">
+        已标记安装 <b id="installedCount">0</b> / <span id="totalCount">0</span>
+        <div class="bar"><i id="progressBar"></i></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="hideInstalled"> 隐藏已安装</label>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <!-- ============ 硬件与驱动 ============ -->
+  <section id="hardware">
+    <h2>🖥️ 识别硬件 · 直达驱动</h2>
+    <p class="sec-desc">浏览器出于隐私限制，只能读到显卡渲染型号、CPU 线程、内存粗粒度、屏幕等少量信息；主板、整机型号与序列号需要运行下方本地脚本。</p>
+
+    <div class="hw-grid">
+      <div class="panel">
+        <h3>浏览器可识别的信息</h3>
+        <dl class="kv" id="hwList">
+          <dt>显卡</dt><dd id="hwGpu">检测中…</dd>
+          <dt>CPU 线程</dt><dd id="hwCpu">—</dd>
+          <dt>内存(约)</dt><dd id="hwMem">—</dd>
+          <dt>屏幕</dt><dd id="hwScreen">—</dd>
+          <dt>系统平台</dt><dd id="hwOs">—</dd>
+        </dl>
+        <div class="btn-row" id="gpuDriverBtns"></div>
+        <p class="note">双显卡设备这里通常只显示当前用于渲染的一块，完整硬件列表请用右侧脚本读取。</p>
+      </div>
+
+      <div class="panel">
+        <h3>整机 / 主板 / 网卡驱动（本地脚本）</h3>
+        <p class="note" style="margin-top:0">脚本<b>只读</b>硬件型号与序列号，不修改系统、不上传任何信息；默认只打印官方驱动链接，加 <code class="inline">-Open</code> 才会自动打开网页。</p>
+        <div class="btn-row">
+          <button class="btn primary" id="copyPs">复制检测脚本</button>
+          <button class="btn" id="downloadPs">下载 .ps1 文件</button>
+        </div>
+        <pre class="script" id="psPreview"></pre>
+        <div class="warn-box">序列号属于设备身份信息，是否填入厂商官网由你自行决定；厂商驱动一般按“整机型号 / 服务标签 / SN”匹配。</div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+      <h3>手动选择品牌驱动入口</h3>
+      <div class="vendor-grid" id="vendorGrid" style="margin-top:10px"></div>
+      <p class="note">板载声卡 / 网卡优先使用整机厂商驱动；Realtek 官网仅作为高级手动入口。也可以先尝试 Windows 更新：
+        <a href="ms-settings:windowsupdate">打开「Windows 更新」</a> → 高级选项 → 可选更新。</p>
+    </div>
+  </section>
+
+  <!-- ============ 软件列表 ============ -->
+  <section id="apps">
+    <h2>📦 常用软件官方入口</h2>
+    <p class="sec-desc">「官网」直达官方域名；「winget」复制命令到 PowerShell / 终端安装。标记已安装只保存在本浏览器（localStorage）。</p>
+    <div id="appContainer"></div>
+    <div class="empty" id="emptyTip">没有匹配的软件，换个关键词试试。</div>
+  </section>
+
+  <!-- ============ 部署与维护 ============ -->
+  <section id="deploy">
+    <h2>🚀 部署成你自己的跨设备网址</h2>
+    <p class="sec-desc">本文件是纯静态单页，放到任何静态托管即可。以下方式都不需要安装 Git。</p>
+
+    <details class="deploy" open>
+      <summary>方式一：GitHub Pages（免费、稳定，推荐）</summary>
+      <ol>
+        <li>注册并登录 GitHub，右上角 <b>+</b> → <b>New repository</b>，仓库名例如 <code class="inline">pc-setup</code>，选择 <b>Public</b>，创建。</li>
+        <li>在仓库页点 <b>Add file</b> → <b>Upload files</b>，把本 <code class="inline">index.html</code> 拖进去，<b>Commit changes</b>。</li>
+        <li>进入 <b>Settings</b> → <b>Pages</b>，Source 选择 <b>Deploy from a branch</b>，Branch 选 <code class="inline">main</code> / <code class="inline">/ (root)</code>，保存。</li>
+        <li>等待 1–2 分钟，页面顶部会出现网址：<code class="inline">https://你的用户名.github.io/pc-setup/</code>。以后更新只需重新上传 index.html。</li>
+      </ol>
+    </details>
+
+    <details class="deploy">
+      <summary>方式二：Vercel（免费、可拖拽部署）</summary>
+      <ol>
+        <li>用 GitHub 账号登录 Vercel，点 <b>Add New… → Project</b>。</li>
+        <li>若已关联 GitHub 仓库可直接 Import；也可在部署页把包含 <code class="inline">index.html</code> 的文件夹直接拖入。</li>
+        <li>部署完成后得到 <code class="inline">https://xxx.vercel.app</code> 网址，可绑定自定义域名。</li>
+      </ol>
+    </details>
+
+    <details class="deploy">
+      <summary>如何增删软件 / 更新链接</summary>
+      <ol>
+        <li>用记事本或 VS Code 打开 <code class="inline">index.html</code>，找到 <code class="inline">SOFTWARE</code> 数组。</li>
+        <li>每条记录格式：<code class="inline">{n:'名称', d:'一句话用途', c:'分类', url:'官网', winget:'包ID（可留空）'}</code>。</li>
+        <li>分类在 <code class="inline">CATEGORIES</code> 中维护；保存后重新上传即可。</li>
+        <li>winget 包 ID 可在终端用 <code class="inline">winget search 软件名</code> 核对，安装前可用 <code class="inline">winget show --id 包ID -e</code> 查看发布者。</li>
+      </ol>
+    </details>
+  </section>
+
+  <footer>
+    <p>链接核对：软件主页来自本机 winget 官方软件清单（2026-12-25）及各厂商官网检索；NVIDIA / AMD / Intel / Dell / HP / 华硕 / 宏碁 / 小米 / 微软 Surface / 微星 / 联想中国 / 华为支持页均为官方域名。部分站点对脚本探测返回 403，属反爬策略，浏览器可正常打开。</p>
+    <p>免责：本站仅整理入口，不托管任何安装包；请认准浏览器地址栏官方域名，拒绝“高速下载器”和来历不明的破解包。软件版本、winget 包 ID 与官网结构可能变化，以官方页面为准。</p>
+  </footer>
+</div>
+
+<!-- ============ 硬件检测 PowerShell 源码（原样存放，供复制/下载） ============ -->
+<script type="text/plain" id="psSource"># 新机硬件检测与驱动入口（只读；不修改系统，不上传信息）
+# 用法：右键开始菜单 -> 终端(管理员非必需) -> 粘贴运行；加 -Open 可自动打开驱动页。
+param([switch]$Open)
+$ErrorActionPreference = 'SilentlyContinue'
+
+$cs   = Get-CimInstance Win32_ComputerSystem
+$prod = Get-CimInstance Win32_ComputerSystemProduct
+$bios = Get-CimInstance Win32_BIOS
+$bb   = Get-CimInstance Win32_BaseBoard
+$cpu  = Get-CimInstance Win32_Processor
+$gpus = Get-CimInstance Win32_VideoController | Where-Object { $_.Name }
+
+Write-Host "================ 本机硬件信息 ================" -ForegroundColor Cyan
+[pscustomobject]@{
+  制造商   = $cs.Manufacturer
+  型号     = if ($cs.Model) { $cs.Model } else { $prod.Name }
+  序列号SN = $bios.SerialNumber
+  主板     = ("{0} {1}" -f $bb.Manufacturer, $bb.Product)
+  BIOS     = ("{0} {1}" -f $bios.Manufacturer, $bios.SMBIOSBIOSVersion)
+  CPU      = ($cpu | Select-Object -First 1).Name
+  内存GB   = [math]::Round($cs.TotalPhysicalMemory / 1GB, 1)
+  显卡     = (($gpus | ForEach-Object { $_.Name }) -join ' / ')
+} | Format-List
+
+# 整机 / 主板厂商 -> 官方驱动支持页
+$vendorMap = [ordered]@{
+  'LENOVO'      = 'https://newsupport.lenovo.com.cn/'
+  '联想'         = 'https://newsupport.lenovo.com.cn/'
+  'DELL'        = 'https://www.dell.com/support/home/zh-cn?app=drivers'
+  'HP'          = 'https://support.hp.com/cn-zh/drivers'
+  'HEWLETT'     = 'https://support.hp.com/cn-zh/drivers'
+  'ASUS'        = 'https://www.asus.com.cn/support/downloadcenter/'
+  'ASUSTEK'     = 'https://www.asus.com.cn/support/downloadcenter/'
+  'ACER'        = 'https://www.acer.com.cn/support.html?type=1'
+  'MICRO-STAR'  = 'https://www.msi.cn/support/download/'
+  'MSI'         = 'https://www.msi.cn/support/download/'
+  'XIAOMI'      = 'https://www.mi.com/service/notebook/drivers'
+  'REDMI'       = 'https://www.mi.com/service/notebook/drivers'
+  'HUAWEI'      = 'https://consumer.huawei.com/cn/support/'
+  'MICROSOFT'   = 'https://support.microsoft.com/zh-cn/surface'
+}
+
+# 显卡芯片厂商 -> 官方驱动页
+$gpuMap = [ordered]@{
+  'NVIDIA' = 'https://www.nvidia.cn/geforce/drivers/'
+  'GEFORCE'= 'https://www.nvidia.cn/geforce/drivers/'
+  'RTX'    = 'https://www.nvidia.cn/geforce/drivers/'
+  'GTX'    = 'https://www.nvidia.cn/geforce/drivers/'
+  'RADEON' = 'https://www.amd.com/zh-cn/support/download/drivers.html'
+  'AMD'    = 'https://www.amd.com/zh-cn/support/download/drivers.html'
+  'RYZEN'  = 'https://www.amd.com/zh-cn/support/download/drivers.html'
+  'INTEL'  = 'https://www.intel.cn/content/www/cn/zh/support/detect.html'
+  'UHD'    = 'https://www.intel.cn/content/www/cn/zh/support/detect.html'
+  'IRIS'   = 'https://www.intel.cn/content/www/cn/zh/support/detect.html'
+  'ARC'    = 'https://www.intel.cn/content/www/cn/zh/support/detect.html'
+}
+
+$links = New-Object System.Collections.Generic.List[string]
+$vendorText = ("{0} {1} {2}" -f $cs.Manufacturer, $bb.Manufacturer, $cs.Model).ToUpper()
+foreach ($key in $vendorMap.Keys) {
+  if ($vendorText -like "*$($key.ToUpper())*") { $links.Add($vendorMap[$key]); break }
+}
+foreach ($g in ($gpus | ForEach-Object { $_.Name.ToUpper() })) {
+  foreach ($key in $gpuMap.Keys) {
+    if ($g -like "*$key*") { $links.Add($gpuMap[$key]); break }
+  }
+}
+
+$links = $links | Select-Object -Unique
+Write-Host "================ 推荐驱动入口 ================" -ForegroundColor Green
+if ($links) {
+  foreach ($u in $links) {
+    Write-Host " - $u" -ForegroundColor Yellow
+    if ($Open) { Start-Process $u }
+  }
+} else {
+  Write-Host "未能自动匹配厂商，请在导航页手动选择品牌，或用型号/SN 到官网搜索。"
+}
+Write-Host ""
+Write-Host "提示：品牌官网通常需要输入整机型号、服务标签或 SN；序列号仅显示在本机，请自行决定是否填写。" -ForegroundColor DarkGray
+</script>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------- 数据：分类 ---------------- */
+  var CATEGORIES = {
+    browser:{label:'浏览器', icon:'🌐'},
+    input:  {label:'输入法', icon:'⌨️'},
+    compress:{label:'压缩解压', icon:'🗜️'},
+    office: {label:'办公文档', icon:'📄'},
+    note:   {label:'笔记写作', icon:'📝'},
+    shot:   {label:'截图贴图', icon:'✂️'},
+    system: {label:'系统效率', icon:'⚙️'},
+    download:{label:'下载网盘', icon:'⬇️'},
+    comm:   {label:'通讯会议', icon:'💬'},
+    media:  {label:'影音娱乐', icon:'🎬'},
+    security:{label:'安全远程', icon:'🛡️'},
+    dev:    {label:'开发工具', icon:'💻'}
+  };
+
+  /* ---------------- 数据：软件（url=官网，winget=包ID，空字符串表示当前无可靠官方 winget 包） ---------------- */
+  var SOFTWARE = [
+    {n:'Google Chrome', d:'扩展生态最全的浏览器', c:'browser', url:'https://www.google.com/intl/zh-CN/chrome/', winget:'Google.Chrome'},
+    {n:'Mozilla Firefox', d:'注重隐私的开源浏览器', c:'browser', url:'https://www.mozilla.org/zh-CN/firefox/', winget:'Mozilla.Firefox'},
+    {n:'Brave', d:'自带拦截的隐私浏览器', c:'browser', url:'https://brave.com/zh/download', winget:'Brave.Brave'},
+    {n:'Microsoft Edge', d:'Windows 自带，也可手动下载', c:'browser', url:'https://www.microsoft.com/edge', winget:''},
+
+    {n:'微信输入法', d:'简洁，支持跨设备复制粘贴', c:'input', url:'https://z.weixin.qq.com/', winget:'Tencent.WeType'},
+    {n:'搜狗输入法', d:'词库与皮肤丰富', c:'input', url:'https://pinyin.sogou.com/', winget:'Sogou.SogouInput'},
+    {n:'百度输入法', d:'百度出品的输入法', c:'input', url:'https://shurufa.baidu.com/', winget:''},
+
+    {n:'7-Zip', d:'开源免费的压缩解压工具', c:'compress', url:'https://www.7-zip.org/', winget:'7zip.7zip'},
+    {n:'Bandizip', d:'界面友好的压缩软件', c:'compress', url:'https://cn.bandisoft.com/bandizip/', winget:'Bandisoft.Bandizip'},
+
+    {n:'WPS Office', d:'国产办公套件，兼容 Office 格式', c:'office', url:'https://www.wps.com/office/windows/', winget:'Kingsoft.WPSOffice'},
+    {n:'Microsoft 365 / Office', d:'微软办公套件，需正版账户授权', c:'office', url:'https://www.office.com/', winget:'Microsoft.Office'},
+    {n:'SumatraPDF', d:'轻量开源的 PDF / 电子书阅读器', c:'office', url:'https://www.sumatrapdfreader.org/', winget:'SumatraPDF.SumatraPDF'},
+
+    {n:'Obsidian', d:'本地 Markdown 笔记与知识库', c:'note', url:'https://obsidian.md/', winget:'Obsidian.Obsidian'},
+    {n:'Typora', d:'所见即所得的 Markdown 编辑器', c:'note', url:'https://typora.io/', winget:'appmakes.Typora'},
+    {n:'Logseq', d:'开源大纲与双链笔记', c:'note', url:'https://logseq.com/', winget:'Logseq.Logseq'},
+
+    {n:'Snipaste', d:'截图与贴图，适合对照录入', c:'shot', url:'https://www.snipaste.com/', winget:'liule.Snipaste'},
+    {n:'ShareX', d:'开源截图、录屏与上传工具', c:'shot', url:'https://getsharex.com/', winget:'ShareX.ShareX'},
+    {n:'Flameshot', d:'带标注的开源截图工具', c:'shot', url:'https://flameshot.org/', winget:'Flameshot.Flameshot'},
+
+    {n:'Everything', d:'按文件名秒级搜索全盘', c:'system', url:'https://www.voidtools.com/zh-cn/', winget:'voidtools.Everything'},
+    {n:'PowerToys', d:'微软官方效率工具集（窗口布局、批量重命名等）', c:'system', url:'https://github.com/microsoft/PowerToys', winget:'Microsoft.PowerToys'},
+    {n:'Windows Terminal', d:'现代多标签命令行终端', c:'system', url:'https://learn.microsoft.com/windows/terminal/', winget:'Microsoft.WindowsTerminal'},
+    {n:'uTools', d:'插件化启动器与工具箱', c:'system', url:'https://u.tools/', winget:'Yuanli.uTools'},
+    {n:'微软电脑管家', d:'微软官方清理与防护工具', c:'system', url:'https://pcmanager.microsoft.com/', winget:''},
+    {n:'Geek Uninstaller', d:'轻量卸载并清理残留', c:'system', url:'https://geekuninstaller.com/', winget:'GeekUninstaller.GeekUninstaller'},
+    {n:'Rufus', d:'制作启动 U 盘、安装系统', c:'system', url:'https://rufus.ie/', winget:'Rufus.Rufus'},
+
+    {n:'qBittorrent', d:'开源无广告的 BT 下载工具', c:'download', url:'https://www.qbittorrent.org/', winget:'qBittorrent.qBittorrent'},
+    {n:'Motrix', d:'开源 HTTP / BT / 磁力下载器', c:'download', url:'https://motrix.app/', winget:'agalwood.Motrix'},
+    {n:'百度网盘', d:'网盘存储与同步客户端', c:'download', url:'https://pan.baidu.com/', winget:'Baidu.BaiduNetdisk'},
+    {n:'阿里云盘', d:'阿里云盘桌面客户端', c:'download', url:'https://www.alipan.com/', winget:'Alibaba.aDrive'},
+    {n:'坚果云', d:'稳定的文件同步与 WebDAV 网盘', c:'download', url:'https://www.jianguoyun.com/s/downloads', winget:'Nutstore.Nutstore'},
+
+    {n:'微信', d:'即时通讯与文件传输', c:'comm', url:'https://windows.weixin.qq.com/?lang=zh_CN', winget:'Tencent.WeChat'},
+    {n:'QQ', d:'腾讯即时通讯', c:'comm', url:'https://im.qq.com/pcqq', winget:'Tencent.QQ'},
+    {n:'钉钉', d:'办公通讯、考勤与会议', c:'comm', url:'https://www.dingtalk.com/download', winget:'Alibaba.DingTalk.Mainland'},
+    {n:'飞书', d:'协作、文档与会议一体化', c:'comm', url:'https://www.feishu.cn/download', winget:'ByteDance.Feishu'},
+    {n:'腾讯会议', d:'视频会议与屏幕共享', c:'comm', url:'https://meeting.tencent.com/download/', winget:'Tencent.TencentMeeting'},
+
+    {n:'VLC', d:'开源万能音视频播放器', c:'media', url:'https://www.videolan.org/vlc/', winget:'VideoLAN.VLC'},
+    {n:'PotPlayer', d:'功能丰富的 Windows 播放器', c:'media', url:'https://potplayer.tv/', winget:'Daum.PotPlayer'},
+    {n:'网易云音乐', d:'音乐流媒体客户端', c:'media', url:'https://music.163.com/#/download', winget:'NetEase.CloudMusic'},
+    {n:'QQ 音乐', d:'音乐流媒体客户端', c:'media', url:'https://y.qq.com/download/download.html', winget:'Tencent.QQMusic'},
+    {n:'OBS Studio', d:'开源录屏与直播推流', c:'media', url:'https://obsproject.com/', winget:'OBSProject.OBSStudio'},
+    {n:'Steam', d:'游戏商店与启动平台', c:'media', url:'https://store.steampowered.com/about/', winget:'Valve.Steam'},
+    {n:'Discord', d:'游戏语音与社区聊天', c:'media', url:'https://discord.com/download', winget:'Discord.Discord'},
+
+    {n:'火绒安全', d:'轻量干净的国产安全软件', c:'security', url:'https://www.huorong.cn/', winget:''},
+    {n:'RustDesk', d:'开源远程桌面与远程协助', c:'security', url:'https://rustdesk.com/zh/', winget:''},
+
+    {n:'Git for Windows', d:'分布式版本控制工具', c:'dev', url:'https://gitforwindows.org/', winget:'Git.Git'},
+    {n:'Visual Studio Code', d:'主流代码编辑器', c:'dev', url:'https://code.visualstudio.com/', winget:'Microsoft.VisualStudioCode'},
+    {n:'Python 3', d:'Python 编程语言运行时', c:'dev', url:'https://www.python.org/', winget:'Python.Python.3.13'},
+    {n:'Node.js LTS', d:'JavaScript 运行时（长期支持版）', c:'dev', url:'https://nodejs.org/', winget:'OpenJS.NodeJS.LTS'},
+    {n:'Docker Desktop', d:'容器化开发与运行环境', c:'dev', url:'https://www.docker.com/products/docker-desktop', winget:'Docker.DockerDesktop'},
+    {n:'Wireshark', d:'网络抓包与协议分析', c:'dev', url:'https://www.wireshark.org/', winget:'WiresharkFoundation.Wireshark'},
+    {n:'PowerShell 7', d:'跨平台现代命令行 Shell', c:'dev', url:'https://microsoft.com/PowerShell', winget:'Microsoft.PowerShell'}
+  ];
+
+  /* ---------------- 数据：整机厂商 ---------------- */
+  var VENDORS = [
+    {n:'联想 Lenovo', u:'https://newsupport.lenovo.com.cn/', s:'需主机编号 / 型号'},
+    {n:'戴尔 Dell', u:'https://www.dell.com/support/home/zh-cn?app=drivers', s:'需服务标签 Service Tag'},
+    {n:'惠普 HP', u:'https://support.hp.com/cn-zh/drivers', s:'需序列号 / 型号'},
+    {n:'华硕 ASUS', u:'https://www.asus.com.cn/support/downloadcenter/', s:'需产品型号'},
+    {n:'宏碁 Acer', u:'https://www.acer.com.cn/support.html?type=1', s:'需型号 / SN'},
+    {n:'微星 MSI', u:'https://www.msi.cn/support/download/', s:'需产品型号'},
+    {n:'小米 / Redmi', u:'https://www.mi.com/service/notebook/drivers', s:'需型号 / SN'},
+    {n:'华为 HUAWEI', u:'https://consumer.huawei.com/cn/support/', s:'笔记本也可用华为电脑管家'},
+    {n:'微软 Surface', u:'https://support.microsoft.com/zh-cn/surface', s:'按型号下载驱动包'},
+    {n:'Realtek（板载）', u:'https://www.realtek.com/Download/', s:'声卡 / 网卡高级入口'}
+  ];
+
+  var GPU_LINKS = {
+    nvidia:{label:'NVIDIA 显卡驱动', u:'https://www.nvidia.cn/geforce/drivers/'},
+    amd:{label:'AMD 显卡 / 芯片组驱动', u:'https://www.amd.com/zh-cn/support/download/drivers.html'},
+    intel:{label:'Intel 驱动程序和支持助理', u:'https://www.intel.cn/content/www/cn/zh/support/detect.html'}
+  };
+
+  /* ---------------- 工具函数 ---------------- */
+  function $(id){ return document.getElementById(id); }
+  function el(tag, attrs, children){
+    var node = document.createElement(tag);
+    if(attrs){
+      Object.keys(attrs).forEach(function(k){
+        if(k === 'class') node.className = attrs[k];
+        else if(k === 'text') node.textContent = attrs[k];
+        else if(k.indexOf('on') === 0 && typeof attrs[k] === 'function') node.addEventListener(k.slice(2), attrs[k]);
+        else if(attrs[k] !== null && attrs[k] !== undefined) node.setAttribute(k, attrs[k]);
+      });
+    }
+    (children || []).forEach(function(ch){
+      if(typeof ch === 'string') node.appendChild(document.createTextNode(ch));
+      else if(ch) node.appendChild(ch);
+    });
+    return node;
+  }
+
+  var STORE_KEY = 'pc-setup-installed-v1';
+  var installed = {};
+  try { installed = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch(e){ installed = {}; }
+  function saveInstalled(){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(installed)); } catch(e){}
+  }
+
+  function copyText(text, btn, okLabel){
+    function done(){
+      if(!btn) return;
+      var old = btn.textContent;
+      btn.textContent = okLabel || '已复制 ✓';
+      btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1800);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* ---------------- 分类筛选 ---------------- */
+  var activeCat = 'all';
+  var keyword = '';
+  var hideInstalled = false;
+
+  function renderChips(){
+    var box = $('chips');
+    box.innerHTML = '';
+    var all = el('button', {class:'chip' + (activeCat==='all'?' active':''), text:'全部'}, []);
+    all.addEventListener('click', function(){ activeCat='all'; renderChips(); renderApps(); });
+    box.appendChild(all);
+    Object.keys(CATEGORIES).forEach(function(key){
+      var c = CATEGORIES[key];
+      var b = el('button', {class:'chip' + (activeCat===key?' active':''), text:c.icon+' '+c.label}, []);
+      b.addEventListener('click', function(){ activeCat=key; renderChips(); renderApps(); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderApps(){
+    var container = $('appContainer');
+    container.innerHTML = '';
+    var total = SOFTWARE.length;
+    var installedCount = SOFTWARE.filter(function(a){ return installed[a.url]; }).length;
+    $('totalCount').textContent = total;
+    $('installedCount').textContent = installedCount;
+    $('progressBar').style.width = (total ? Math.round(installedCount/total*100) : 0) + '%';
+
+    var kw = keyword.trim().toLowerCase();
+    var anyVisible = false;
+
+    Object.keys(CATEGORIES).forEach(function(catKey){
+      if(activeCat !== 'all' && activeCat !== catKey) return;
+      var list = SOFTWARE.filter(function(a){
+        if(a.c !== catKey) return false;
+        if(hideInstalled && installed[a.url]) return false;
+        if(!kw) return true;
+        var hay = (a.n + ' ' + a.d + ' ' + CATEGORIES[a.c].label + ' ' + (a.winget||'')).toLowerCase();
+        return hay.indexOf(kw) !== -1;
+      });
+      if(!list.length) return;
+      anyVisible = true;
+
+      var block = el('div', {class:'cat-block'});
+      block.appendChild(el('h3', {class:'cat-title'}, [
+        CATEGORIES[catKey].icon + ' ' + CATEGORIES[catKey].label,
+        el('span', {class:'count', text:list.length + ' 款'})
+      ]));
+      var grid = el('div', {class:'grid'});
+
+      list.forEach(function(a){
+        var isDone = !!installed[a.url];
+        var card = el('div', {class:'app' + (isDone ? ' installed':'')});
+
+        var head = el('div', {class:'app-head'});
+        head.appendChild(el('span', {class:'app-name', text:a.n}));
+        var checkLabel = el('label', {class:'install-check'});
+        var cb = el('input', {type:'checkbox'});
+        cb.checked = isDone;
+        cb.addEventListener('change', function(){
+          if(cb.checked) installed[a.url] = true; else delete installed[a.url];
+          saveInstalled(); renderApps();
+        });
+        checkLabel.appendChild(cb);
+        checkLabel.appendChild(document.createTextNode('已装'));
+        head.appendChild(checkLabel);
+        card.appendChild(head);
+
+        card.appendChild(el('div', {class:'app-desc', text:a.d}));
+
+        var actions = el('div', {class:'app-actions'});
+        actions.appendChild(el('a', {class:'mini primary', href:a.url, target:'_blank', rel:'noopener noreferrer', text:'访问官网 ↗'}));
+
+        if(a.winget){
+          var cmd = 'winget install --id ' + a.winget + ' -e --accept-source-agreements --accept-package-agreements';
+          var wb = el('button', {class:'mini', type:'button', text:'复制 winget'});
+          wb.addEventListener('click', function(){ copyText(cmd, wb); });
+          actions.appendChild(wb);
+        }
+        card.appendChild(actions);
+
+        if(a.winget){
+          card.appendChild(el('div', {class:'winget-id mono', text:a.winget, title:'winget 包 ID'}));
+        }
+        grid.appendChild(card);
+      });
+
+      block.appendChild(grid);
+      container.appendChild(block);
+    });
+
+    $('emptyTip').style.display = anyVisible ? 'none' : 'block';
+  }
+
+  $('search').addEventListener('input', function(e){ keyword = e.target.value; renderApps(); });
+  $('hideInstalled').addEventListener('change', function(e){ hideInstalled = e.target.checked; renderApps(); });
+
+  /* ---------------- 厂商入口 ---------------- */
+  var vg = $('vendorGrid');
+  VENDORS.forEach(function(v){
+    var a = el('a', {class:'vendor', href:v.u, target:'_blank', rel:'noopener noreferrer'});
+    a.appendChild(el('b', {text:v.n}));
+    a.appendChild(el('span', {text:v.s}));
+    vg.appendChild(a);
+  });
+
+  /* ---------------- 浏览器硬件识别 ---------------- */
+  function detectGPU(){
+    try{
+      var canvas = document.createElement('canvas');
+      var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+      if(!gl) return '';
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      if(ext && ext.UNMASKED_RENDERER_WEBGL){
+        return gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+      }
+      return gl.getParameter(gl.RENDERER) || '';
+    }catch(e){ return ''; }
+  }
+
+  var gpuName = detectGPU();
+  $('hwGpu').textContent = gpuName || '无法读取（浏览器禁用了 WebGL 调试信息）';
+  $('hwCpu').textContent = (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' 线程' : '未知');
+  $('hwMem').textContent = (navigator.deviceMemory ? '约 ' + navigator.deviceMemory + ' GB（粗粒度）' : '浏览器未提供');
+  $('hwScreen').textContent = screen.width + '×' + screen.height + '，缩放 ' + (window.devicePixelRatio || 1) + 'x';
+
+  var uaData = navigator.userAgentData;
+  var plat = (uaData && uaData.platform) ? uaData.platform : (navigator.platform || '未知');
+  $('hwOs').textContent = plat;
+  if(uaData && uaData.getHighEntropyValues){
+    uaData.getHighEntropyValues(['platformVersion']).then(function(v){
+      if(v && v.platformVersion){ $('hwOs').textContent = plat + '（版本 ' + v.platformVersion + '）'; }
+    }).catch(function(){});
+  }
+
+  var gpuUpper = (gpuName || '').toUpperCase();
+  var gpuBtnBox = $('gpuDriverBtns');
+  var gpuKeys = [
+    {match:['NVIDIA','GEFORCE','RTX','GTX','QUADRO'], key:'nvidia'},
+    {match:['RADEON','AMD','RYZEN'], key:'amd'},
+    {match:['INTEL','UHD','IRIS','ARC'], key:'intel'}
+  ];
+  var shown = {};
+  gpuKeys.forEach(function(group){
+    if(group.match.some(function(m){ return gpuUpper.indexOf(m) !== -1; }) && !shown[group.key]){
+      shown[group.key] = true;
+      var info = GPU_LINKS[group.key];
+      gpuBtnBox.appendChild(el('a', {class:'btn primary', href:info.u, target:'_blank', rel:'noopener noreferrer', text:info.label+' ↗'}));
+    }
+  });
+  if(!gpuBtnBox.children.length){
+    gpuBtnBox.appendChild(el('span', {class:'note', text:'未能自动判断显卡厂商，请在下方手动选择。'}));
+  }
+
+  /* ---------------- PowerShell 脚本复制 / 下载 ---------------- */
+  var psCode = $('psSource').textContent.replace(/^\n+/, '').replace(/\s+$/, '\n');
+  $('psPreview').textContent = psCode;
+  $('copyPs').addEventListener('click', function(){ copyText(psCode, $('copyPs'), '已复制，去 PowerShell 粘贴'); });
+  $('downloadPs').addEventListener('click', function(){
+    try{
+      var blob = new Blob([psCode], {type:'text/plain;charset=utf-8'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'hardware-detect.ps1';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    }catch(e){}
+  });
+
+  /* ---------------- 初始化 ---------------- */
+  renderChips();
+  renderApps();
+})();
+</script>
+</body>
+</html>
